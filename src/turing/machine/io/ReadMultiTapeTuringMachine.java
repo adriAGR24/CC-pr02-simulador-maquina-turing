@@ -86,13 +86,13 @@ public class ReadMultiTapeTuringMachine {
       }
       TransitionKey key = new TransitionKey(new State(transitionArray[0]), Arrays.copyOfRange(transitionArray, 1, numberOfTapes + 1));
       String[][] writeMoves = new String[numberOfTapes][2];
-      for (int i = numberOfTapes + 2; i < transitionArray.length; i += 2)
-        writeMoves[i - numberOfTapes - 2] = new String[] {transitionArray[i], transitionArray[i + 1]};
+      for (int i = numberOfTapes + 2, j = 0; i < transitionArray.length; i += 2, ++j)
+        writeMoves[j] = new String[] {transitionArray[i], transitionArray[i + 1]};
       TransitionValue value = new TransitionValue(new State(transitionArray[numberOfTapes + 1]), writeMoves);
       transitions.add(new Transition(key, value));
     }
     br.close();
-    return checkValidMachine(stateSet, inputAlphabet, tapeAlphabet, initialState, blankSymbol, finalStateSet, transitions);
+    return checkValidMachine(stateSet, inputAlphabet, tapeAlphabet, initialState, blankSymbol, finalStateSet, transitions, numberOfTapes);
   }
 
   private static String checkMandatoryLine(String errorMessage, BufferedReader br) throws IllegalArgumentException, IOException {
@@ -104,7 +104,7 @@ public class ReadMultiTapeTuringMachine {
     return line;
   }
 
-  private static MultiTapeTuringMachine checkValidMachine(StateSet stateSet, Alphabet inputAlphabet, Alphabet tapeAlphabet, State initialState, Symbol blankSymbol, StateSet finalStateSet, List<Transition> transitions) {
+  private static MultiTapeTuringMachine checkValidMachine(StateSet stateSet, Alphabet inputAlphabet, Alphabet tapeAlphabet, State initialState, Symbol blankSymbol, StateSet finalStateSet, List<Transition> transitions, int numberOfTapes) {
     if (!tapeAlphabet.containsAll(inputAlphabet))
       throw new IllegalArgumentException("input alphabet is not a subset of tape alphabet");
     if (!stateSet.contains(initialState))
@@ -115,6 +115,8 @@ public class ReadMultiTapeTuringMachine {
       throw new IllegalArgumentException("blank symbol does not belong to tape alphabet");
     if (!stateSet.containsAll(finalStateSet))
       throw new IllegalArgumentException("final state set must be a subset of state set");
+    if (numberOfTapes <= 0)
+      throw new IllegalArgumentException("turing machine must have at least one tape");
     Map<TransitionKey, TransitionValue> transitionMap = new HashMap<TransitionKey, TransitionValue>();
     for (Transition transition : transitions) {
       checkValidTransition(stateSet, tapeAlphabet, transition);
@@ -124,7 +126,7 @@ public class ReadMultiTapeTuringMachine {
       TransitionValue value = transition.getValue();
       transitionMap.put(key, value);
     }
-    return new MultiTapeTuringMachine(stateSet, inputAlphabet, tapeAlphabet, initialState, blankSymbol, finalStateSet, transitionMap);
+    return new MultiTapeTuringMachine(stateSet, inputAlphabet, tapeAlphabet, initialState, blankSymbol, finalStateSet, transitionMap, numberOfTapes);
   }
 
   private static void checkValidTransition(StateSet stateSet, Alphabet tapeAlphabet, Transition transition) {

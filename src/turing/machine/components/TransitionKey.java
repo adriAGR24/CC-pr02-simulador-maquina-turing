@@ -17,6 +17,11 @@ public class TransitionKey {
     this.inputSymbols = symbols;
   }
 
+  public TransitionKey(State state, Symbol[] inputSymbols) {
+    this.state = state;
+    this.inputSymbols = inputSymbols;
+  }
+
   public State getState() {
     return state;
   }

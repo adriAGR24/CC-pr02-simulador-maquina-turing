@@ -1,0 +1,23 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Launch turing.machine.Main",
+      "request": "launch",
+      "mainClass": "turing.machine.Main",
+      "args": [
+        "-m", "turing-machines-examples/exercise2.txt",
+        "-s", "strings-examples/exercise2.txt"
+      ],
+      "console": "integratedTerminal"
+    },
+    {
+      "type": "java",
+      "name": "Attach to JVM (5005)",
+      "request": "attach",
+      "hostName": "localhost",
+      "port": 5005
+    }
+  ]
+}

@@ -3,6 +3,7 @@ package turing.machine.core;
 import java.util.Map;
 
 import turing.machine.components.Alphabet;
+import turing.machine.components.MultiTape;
 import turing.machine.components.StateSet;
 import turing.machine.components.Symbol;
 import turing.machine.components.Transition;
@@ -19,8 +20,10 @@ public class MultiTapeTuringMachine {
   private final Symbol blankSymbol;
   private final StateSet finalStateSet;
   private final Map<TransitionKey, TransitionValue> transitionMap;
+  private final int numberOfTapes;
+  private MultiTape tapes;
 
-  public MultiTapeTuringMachine(StateSet stateSet, Alphabet inpuAlphabet, Alphabet tapeAlphabet, State initialState, Symbol blankSymbol, StateSet finalStateSet, Map<TransitionKey, TransitionValue> transitionMap) {
+  public MultiTapeTuringMachine(StateSet stateSet, Alphabet inpuAlphabet, Alphabet tapeAlphabet, State initialState, Symbol blankSymbol, StateSet finalStateSet, Map<TransitionKey, TransitionValue> transitionMap, int numberOfTapes) {
     this.stateSet = stateSet;
     this.inputAlphabet = inpuAlphabet;
     this.tapeAlphabet = tapeAlphabet;
@@ -28,6 +31,16 @@ public class MultiTapeTuringMachine {
     this.blankSymbol = blankSymbol;
     this.finalStateSet = finalStateSet;
     this.transitionMap = transitionMap;
+    this.numberOfTapes = numberOfTapes;
+  }
+
+  public MultiTape getTapes() {
+    return tapes;
+  }
+
+  public boolean run(String inputString) {
+    tapes = new MultiTape(inputString.trim(), blankSymbol, numberOfTapes);
+    return execute(initialState);
   }
 
   @Override
@@ -39,6 +52,7 @@ public class MultiTapeTuringMachine {
     sb.append("s = ").append(initialState.getStateId()).append('\n');
     sb.append("b = ").append(blankSymbol).append('\n');
     sb.append("F = ").append(finalStateSet).append('\n');
+    sb.append("Tapes = ").append(numberOfTapes).append('\n');
     sb.append("δ:").append('\n');
     int totalTransitions = transitionMap.values().size();
     int transitionCounter = 0;
@@ -49,5 +63,16 @@ public class MultiTapeTuringMachine {
     }
     return sb.toString();
   }
+
+  private boolean execute(State currentState) {
+    TransitionValue transition;
+    while ((transition = transitionMap.get(new TransitionKey(currentState, tapes.readAll()))) != null) {
+      tapes.updateAll(transition.getWriteMoves());
+      currentState = transition.getState();
+    }
+    if (finalStateSet.contains(currentState))
+      return true;
+    return false;
+    }
 
 }
