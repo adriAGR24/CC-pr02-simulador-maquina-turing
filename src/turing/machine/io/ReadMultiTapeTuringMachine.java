@@ -19,8 +19,37 @@ import turing.machine.components.TransitionValue;
 import turing.machine.components.WriteMove;
 import turing.machine.core.MultiTapeTuringMachine;
 
+/**
+ * @brief Parser for Turing machine definition files.
+ *
+ * This class reads a text file defining a multi-tape Turing machine and
+ * constructs a {@link MultiTapeTuringMachine} instance. The expected file
+ * format has one component per line in order:
+ * 1. Set of states (Q)
+ * 2. Input alphabet (Σ)
+ * 3. Tape alphabet (Γ)
+ * 4. Initial state (s)
+ * 5. Blank symbol (b)
+ * 6. Set of final states (F)
+ * 7. Number of tapes
+ * 8+. Transition rules, one per line
+ *
+ * Lines starting with # are treated as comments. Components on each line
+ * are separated by whitespace.
+ */
 public class ReadMultiTapeTuringMachine {
 
+  /**
+   * @brief Read and parse a Turing machine definition file.
+   *
+   * Reads the file line by line, parsing each component of the machine
+   * definition. Performs validation to ensure the machine is well-formed.
+   *
+   * @param fileRoute path to the definition file
+   * @return constructed and validated Turing machine
+   * @throws IOException if file cannot be read
+   * @throws IllegalArgumentException if machine definition is invalid
+   */
   public static MultiTapeTuringMachine readFile(String fileRoute) throws IOException {
     BufferedReader br;
     try {
@@ -95,6 +124,17 @@ public class ReadMultiTapeTuringMachine {
     return checkValidMachine(stateSet, inputAlphabet, tapeAlphabet, initialState, blankSymbol, finalStateSet, transitions, numberOfTapes);
   }
 
+  /**
+   * @brief Read next non-empty line or throw error.
+   *
+   * Helper method to read lines that must be present in the file.
+   *
+   * @param errorMessage message for error if line missing/empty
+   * @param br reader to read from
+   * @return the line read
+   * @throws IllegalArgumentException if line missing or empty
+   * @throws IOException if read error occurs
+   */
   private static String checkMandatoryLine(String errorMessage, BufferedReader br) throws IllegalArgumentException, IOException {
     String line;
     if ((line = br.readLine()) == null || line.trim().length() == 0) {
@@ -104,6 +144,29 @@ public class ReadMultiTapeTuringMachine {
     return line;
   }
 
+  /**
+   * @brief Validate machine components and construct instance.
+   *
+   * Checks all constraints on the machine definition:
+   * - Input alphabet ⊆ tape alphabet
+   * - Initial state ∈ states
+   * - Blank symbol ∈ tape alphabet - input alphabet
+   * - Final states ⊆ states
+   * - At least one tape
+   * - Valid transitions
+   * - No duplicate transitions
+   *
+   * @param stateSet set of all states
+   * @param inputAlphabet input alphabet
+   * @param tapeAlphabet tape alphabet
+   * @param initialState initial state
+   * @param blankSymbol blank symbol
+   * @param finalStateSet set of final states
+   * @param transitions list of transitions
+   * @param numberOfTapes number of tapes
+   * @return validated Turing machine instance
+   * @throws IllegalArgumentException if any constraint violated
+   */
   private static MultiTapeTuringMachine checkValidMachine(StateSet stateSet, Alphabet inputAlphabet, Alphabet tapeAlphabet, State initialState, Symbol blankSymbol, StateSet finalStateSet, List<Transition> transitions, int numberOfTapes) {
     if (!tapeAlphabet.containsAll(inputAlphabet))
       throw new IllegalArgumentException("input alphabet is not a subset of tape alphabet");
@@ -129,6 +192,18 @@ public class ReadMultiTapeTuringMachine {
     return new MultiTapeTuringMachine(stateSet, inputAlphabet, tapeAlphabet, initialState, blankSymbol, finalStateSet, transitionMap, numberOfTapes);
   }
 
+  /**
+   * @brief Validate a single transition rule.
+   *
+   * Checks that:
+   * - States in key and value exist in state set
+   * - All symbols in key and value belong to tape alphabet
+   *
+   * @param stateSet set of valid states
+   * @param tapeAlphabet set of valid tape symbols
+   * @param transition transition to validate
+   * @throws IllegalArgumentException if transition is invalid
+   */
   private static void checkValidTransition(StateSet stateSet, Alphabet tapeAlphabet, Transition transition) {
     TransitionKey key = transition.getKey();
     TransitionValue value = transition.getValue();
